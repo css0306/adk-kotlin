@@ -60,6 +60,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.ondeviceadk.R
 import androidx.compose.ui.unit.sp
 import com.example.ondeviceadk.chat.ModelDiagnostics
 import com.example.ondeviceadk.chat.ToolCallTrace
@@ -107,7 +109,8 @@ fun DebugStatusHeader(
           modifier = Modifier.weight(1f),
         )
         DebugBadge(
-          text = if (diagnostics.functionCallingEnabled) "TOOLS ON" else "TOOLS OFF",
+          text = if (diagnostics.functionCallingEnabled) stringResource(R.string.tools_on)
+            else stringResource(R.string.tools_off),
           highlighted = diagnostics.functionCallingEnabled,
         )
         Spacer(Modifier.width(6.dp))
@@ -115,7 +118,8 @@ fun DebugStatusHeader(
         Spacer(Modifier.width(4.dp))
         Icon(
           imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-          contentDescription = if (expanded) "Collapse diagnostics" else "Expand diagnostics",
+          contentDescription = if (expanded) stringResource(R.string.collapse_diagnostics)
+            else stringResource(R.string.expand_diagnostics),
           tint = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.size(18.dp),
         )
@@ -125,8 +129,7 @@ fun DebugStatusHeader(
       val warmup = diagnostics.warmupDurationMs?.let { "${it}ms" } ?: "—"
       Text(
         text =
-          "session=${diagnostics.sessionId}  •  turns=${diagnostics.turnCount}  •  " +
-            "tools=${diagnostics.totalToolCalls}  •  init=$warmup",
+          stringResource(R.string.debug_summary, diagnostics.sessionId, diagnostics.turnCount, diagnostics.totalToolCalls, warmup),
         style =
           MaterialTheme.typography.labelSmall.copy(
             fontFamily = FontFamily.Monospace,
@@ -141,7 +144,7 @@ fun DebugStatusHeader(
           Spacer(Modifier.height(8.dp))
 
           if (diagnostics.availableFeatures.isNotEmpty()) {
-            DebugSectionLabel("ML KIT FEATURES")
+            DebugSectionLabel(stringResource(R.string.mlkit_features))
             FlowRow(
               horizontalArrangement = Arrangement.spacedBy(6.dp),
               verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -153,10 +156,10 @@ fun DebugStatusHeader(
             Spacer(Modifier.height(8.dp))
           }
 
-          DebugSectionLabel("REGISTERED @TOOL FUNCTIONS (${diagnostics.registeredTools.size})")
+          DebugSectionLabel(stringResource(R.string.registered_tools, diagnostics.registeredTools.size))
           if (diagnostics.registeredTools.isEmpty()) {
             Text(
-              text = "No tools attached to agent.",
+              text = stringResource(R.string.no_tools),
               style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -179,7 +182,7 @@ fun DebugStatusHeader(
 
           if (diagnostics.probeLog.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            DebugSectionLabel("STARTUP MODEL PROBE LOG")
+            DebugSectionLabel(stringResource(R.string.probe_log))
             CodeBlock(diagnostics.probeLog.joinToString("\n"))
           }
 
@@ -192,7 +195,7 @@ fun DebugStatusHeader(
                 modifier = Modifier.size(16.dp),
               )
               Spacer(Modifier.width(4.dp))
-              Text("Clear Saved Notes")
+              Text(stringResource(R.string.clear_notes))
             }
           }
         }
@@ -247,8 +250,8 @@ fun ToolTraceCard(
           Spacer(Modifier.width(6.dp))
           Text(
             text =
-              if (isRunning) "Calling ${trace.toolName}…"
-              else "Used ${trace.toolName}",
+              if (isRunning) stringResource(R.string.calling_tool, trace.toolName)
+              else stringResource(R.string.used_tool, trace.toolName),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
           )
@@ -308,8 +311,8 @@ fun ToolTraceCard(
         DebugBadge(
           text =
             when {
-              isRunning -> "RUNNING"
-              trace.isError -> "ERROR"
+              isRunning -> stringResource(R.string.running)
+              trace.isError -> stringResource(R.string.error_badge)
               else -> trace.durationMs?.let { "${it}ms" } ?: "OK"
             },
           highlighted = !isRunning && !trace.isError,
@@ -325,12 +328,12 @@ fun ToolTraceCard(
 
       AnimatedVisibility(visible = expanded) {
         Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
-          DebugSectionLabel("TOOL CALL ARGUMENTS")
+          DebugSectionLabel(stringResource(R.string.tool_call_arguments))
           CodeBlock(trace.argumentsJson)
 
           Spacer(Modifier.height(8.dp))
-          DebugSectionLabel("TOOL RESPONSE")
-          CodeBlock(trace.responseJson ?: "Executing on-device tool…")
+          DebugSectionLabel(stringResource(R.string.tool_response))
+          CodeBlock(trace.responseJson ?: stringResource(R.string.executing_tool))
 
           Spacer(Modifier.height(8.dp))
           val metaParts =
@@ -388,11 +391,11 @@ fun TurnMetricsFooter(metrics: TurnMetrics, modifier: Modifier = Modifier) {
           buildList {
               add("${metrics.totalDurationMs}ms")
               metrics.firstTokenMs?.let { add("TTFT ${it}ms") }
-              if (metrics.streamingEnabled) add("${metrics.streamChunkCount} chunks")
-              else add("non-stream")
+              if (metrics.streamingEnabled) add(stringResource(R.string.chunks, metrics.streamChunkCount))
+              else add(stringResource(R.string.non_stream))
               metrics.finishReason?.let { add(it) }
-              if (metrics.toolCallCount > 0) add("${metrics.toolCallCount} tool")
-              add("${metrics.events.size} events")
+              if (metrics.toolCallCount > 0) add(stringResource(R.string.tool_count, metrics.toolCallCount))
+              add(stringResource(R.string.events_count, metrics.events.size))
             }
             .joinToString(" • ")
         Text(
@@ -434,12 +437,12 @@ fun TurnMetricsFooter(metrics: TurnMetrics, modifier: Modifier = Modifier) {
           }
 
           metrics.thoughts?.let { thoughts ->
-            DebugSectionLabel("MODEL THOUGHTS")
+            DebugSectionLabel(stringResource(R.string.model_thoughts))
             CodeBlock(thoughts)
             Spacer(Modifier.height(8.dp))
           }
 
-          DebugSectionLabel("ADK EVENT TIMELINE (${metrics.events.size})")
+          DebugSectionLabel(stringResource(R.string.event_timeline, metrics.events.size))
           val logText =
             metrics.events.joinToString("\n") { evt ->
               val flags =
@@ -452,7 +455,7 @@ fun TurnMetricsFooter(metrics: TurnMetrics, modifier: Modifier = Modifier) {
               val flagSuffix = if (flags.isNotEmpty()) " [$flags]" else ""
               "+${evt.elapsedSinceTurnStartMs}ms | ${evt.author} | ${evt.partsSummary}$flagSuffix (id=${evt.eventId.take(8)})"
             }
-          CodeBlock(logText.ifEmpty { "No non-partial events recorded." })
+          CodeBlock(logText.ifEmpty { stringResource(R.string.no_events) })
         }
       }
     }
