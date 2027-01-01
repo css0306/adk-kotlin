@@ -19,6 +19,7 @@ package com.google.adk.kt.examples.android.home
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import com.google.adk.kt.examples.android.R
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -47,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import com.google.adk.kt.examples.android.common.ui.AdkExamplesTheme
 import com.google.adk.kt.examples.android.firebase.FirebaseChatActivity
 import com.google.adk.kt.examples.android.litertlmchat.LiteRtLmChatActivity
@@ -69,41 +71,39 @@ class HomeActivity : ComponentActivity() {
     enableEdgeToEdge()
     setContent {
       AdkExamplesTheme {
-        HomeScreen(EXAMPLES) { entry -> startActivity(Intent(this, entry.activity)) }
+        HomeScreen(examples()) { entry -> startActivity(Intent(this, entry.activity)) }
       }
     }
   }
 
-  private companion object {
-    val EXAMPLES =
+  private fun examples() =
       listOf(
         ExampleEntry(
-          "Room session",
-          "On-device agent whose conversation persists across app restarts",
+          getString(R.string.room_title),
+          getString(R.string.room_description),
           RoomSessionActivity::class.java,
         ),
         ExampleEntry(
-          "Skills (AssetSkillSource)",
-          "Cloud Gemini (Firebase AI) with a toolset reading skills from APK assets",
+          getString(R.string.skills_title),
+          getString(R.string.skills_description),
           SkillsAssetSourceActivity::class.java,
         ),
         ExampleEntry(
-          "ML Kit chat",
-          "On-device multi-turn Gemini Nano with tool calling when the model supports it",
+          getString(R.string.mlkit_title),
+          getString(R.string.mlkit_description),
           MlKitChatActivity::class.java,
         ),
         ExampleEntry(
-          "LiteRT-LM chat",
-          "On-device LiteRT-LM model with tool calling; downloads the model on first run",
+          getString(R.string.litert_title),
+          getString(R.string.litert_description),
           LiteRtLmChatActivity::class.java,
         ),
         ExampleEntry(
-          "Firebase AI",
-          "Cloud Gemini (Firebase AI Logic): plain chat plus tool calling, with a streaming toggle",
+          getString(R.string.firebase_title),
+          getString(R.string.firebase_description),
           FirebaseChatActivity::class.java,
         ),
       )
-  }
 }
 
 /** One entry in the launcher list: a title, a one-line description, and the screen it opens. */
@@ -116,7 +116,7 @@ private class ExampleEntry(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeScreen(examples: List<ExampleEntry>, onOpen: (ExampleEntry) -> Unit) {
-  Scaffold(topBar = { TopAppBar(title = { Text("ADK Android examples") }) }) { padding ->
+  Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.home_title)) }) }) { padding ->
     LazyColumn(
       modifier = Modifier.fillMaxSize().padding(padding),
       contentPadding = PaddingValues(16.dp),

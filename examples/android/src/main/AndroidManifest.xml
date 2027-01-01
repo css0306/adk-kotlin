@@ -23,7 +23,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="ADK Android Examples"
+        android:label="@string/app_name"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
 
         <!-- The launcher: a menu that opens each self-contained example. -->

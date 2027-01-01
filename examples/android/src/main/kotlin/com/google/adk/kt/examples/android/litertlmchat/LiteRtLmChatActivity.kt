@@ -17,12 +17,14 @@
 package com.google.adk.kt.examples.android.litertlmchat
 
 import android.os.Bundle
+import com.google.adk.kt.examples.android.R
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import com.google.adk.kt.agents.RunConfig
 import com.google.adk.kt.agents.StreamingMode
 import com.google.adk.kt.examples.android.common.ScopedExampleActivity
@@ -74,7 +76,7 @@ class LiteRtLmChatActivity : ScopedExampleActivity() {
     setContent {
       AdkExamplesTheme {
         ChatScreen(
-          title = "LiteRT-LM chat",
+          title = stringResource(R.string.litert_title),
           messages = messages,
           inputEnabled = inputEnabled,
           onSend = ::sendToAgent,
@@ -93,9 +95,7 @@ class LiteRtLmChatActivity : ScopedExampleActivity() {
       val modelFile = LiteRtLmModelStore.find(applicationContext)
       if (modelFile == null) {
         addSystem(
-          "This example needs a LiteRT-LM model (about " +
-            "${LiteRtLmModelStore.DOWNLOAD_SIZE_LABEL}). Download it below, or push your own:\n\n" +
-            "adb push your-model.litertlm ${LiteRtLmModelStore.pushDirectory(applicationContext)}/"
+          getString(R.string.litert_missing, LiteRtLmModelStore.DOWNLOAD_SIZE_LABEL, LiteRtLmModelStore.pushDirectory(applicationContext))
         )
         runOnUiThread { modelMissing = true }
       } else {
@@ -123,7 +123,7 @@ class LiteRtLmChatActivity : ScopedExampleActivity() {
         throw e
       } catch (e: Exception) {
         runOnUiThread { downloadProgress = null }
-        addSystem("Download failed: ${e.message ?: e::class.simpleName}")
+        addSystem(getString(R.string.download_failed, e.message ?: e::class.simpleName ?: getString(R.string.unknown_error)))
       }
     }
   }
@@ -131,7 +131,7 @@ class LiteRtLmChatActivity : ScopedExampleActivity() {
   private fun loadModel(modelFile: File) {
     // Dispatchers.IO: reading the weights blocks this thread for seconds.
     scope.launch(Dispatchers.IO) {
-      addSystem("Loading ${modelFile.name} (this takes a few seconds)…")
+      addSystem(getString(R.string.loading_model, modelFile.name))
       initRunner(modelFile)
     }
   }
@@ -150,13 +150,12 @@ class LiteRtLmChatActivity : ScopedExampleActivity() {
           sessionService = sessionService,
         )
       addSystem(
-        "Model ready. Try: \"What is my battery level?\" or \"What phone is this?\" — the agent " +
-          "answers those by calling a tool."
+        getString(R.string.litert_ready)
       )
       runOnUiThread { inputEnabled = true }
     } catch (e: Throwable) {
       // Throwable: a device with no native binary fails with UnsatisfiedLinkError.
-      addSystem("Could not load the model: ${e.message ?: e::class.simpleName}")
+      addSystem(getString(R.string.model_load_failed, e.message ?: e::class.simpleName ?: getString(R.string.unknown_error)))
       // Offer setup again; a pushed model wins, so that one must be deleted by hand.
       runOnUiThread { modelMissing = true }
     }
@@ -225,13 +224,13 @@ class LiteRtLmChatActivity : ScopedExampleActivity() {
               }
             }
             // After the bubble, so the tool line follows the text the model emitted alongside it.
-            event.activityLines().forEach(::addSystem)
+            event.activityLines(this@LiteRtLmChatActivity).forEach(::addSystem)
           }
         }
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
-        addSystem("Error: ${e.message ?: e::class.simpleName}")
+        addSystem(getString(R.string.general_error, e.message ?: e::class.simpleName ?: getString(R.string.unknown_error)))
       } finally {
         runOnUiThread { inputEnabled = true }
       }

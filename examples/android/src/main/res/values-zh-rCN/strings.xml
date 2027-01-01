@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ADK Android 示例</string>
+    <string name="home_title">ADK Android 示例</string>
+    <string name="room_title">Room 会话</string>
+    <string name="room_description">端侧智能体；重启应用后仍可继续对话</string>
+    <string name="skills_title">技能（AssetSkillSource）</string>
+    <string name="skills_description">云端 Gemini（Firebase AI）；从 APK 资源加载技能</string>
+    <string name="mlkit_title">ML Kit 对话</string>
+    <string name="mlkit_description">端侧 Gemini Nano 多轮对话；模型支持时可调用工具</string>
+    <string name="litert_title">LiteRT-LM 对话</string>
+    <string name="litert_description">端侧 LiteRT-LM 对话与工具调用；首次使用需下载模型</string>
+    <string name="firebase_title">Firebase AI</string>
+    <string name="firebase_description">云端 Gemini（Firebase AI Logic）；支持对话、工具调用与流式输出</string>
+    <string name="firebase_chat_title">Firebase AI 对话</string>
+    <string name="mlkit_chat_title">ML Kit 对话（Gemini Nano）</string>
+    <string name="back">返回</string>
+    <string name="send">发送</string>
+    <string name="stream_responses">流式输出</string>
+    <string name="message_hint">输入消息…</string>
+    <string name="skills_hint">向魔法学徒提问…</string>
+    <string name="room_reloaded">已载入上次会话保存的 %1$d 条事件。</string>
+    <string name="room_new">已创建端侧会话；重启应用后仍会保留对话。</string>
+    <string name="model_unavailable">此设备的端侧模型不可用：%1$s</string>
+    <string name="general_error">出错了：%1$s</string>
+    <string name="unknown_error">未知错误</string>
+    <string name="preparing_model">正在准备端侧模型（首次使用可能需要下载 Gemini Nano）…</string>
+    <string name="mlkit_ready_tools">模型已就绪。可以连续提问，体验多轮对话；切换“流式输出”可比较回复方式。试着询问电量或设备信息，看看工具如何工作。</string>
+    <string name="mlkit_ready_no_tools">模型已就绪。可以连续提问，体验多轮对话；切换“流式输出”可比较回复方式。当前设备未确认支持工具调用，仍可正常对话。部分设备仅在 ML Kit 预览版中支持工具调用，本示例未使用预览版。</string>
+    <string name="firebase_no_config">尚未配置 Firebase。请将 google-services.json 放入 examples/android/，或通过 -PFIREBASE_API_KEY、-PFIREBASE_APP_ID 和 -PFIREBASE_PROJECT_ID（也可用同名环境变量）重新构建。详见应用 README.md。</string>
+    <string name="agent_build_failed">创建智能体失败：%1$s</string>
+    <string name="firebase_ready">已就绪。试着问“介绍一下地球”，或“山景城现在多少度？”</string>
+    <string name="model_error">模型错误：%1$s</string>
+    <string name="skills_ready">已就绪。试着说“向哥布林施放火球术”，或“召唤一只魔宠”。</string>
+    <string name="calling_tool">正在调用工具：%1$s</string>
+    <string name="litert_missing">本示例需要 LiteRT-LM 模型（约 %1$s）。可点击下方按钮下载，或自行推送模型：\n\nadb push your-model.litertlm %2$s/</string>
+    <string name="download_failed">下载失败：%1$s</string>
+    <string name="loading_model">正在加载 %1$s（需要几秒钟）…</string>
+    <string name="litert_ready">模型已就绪。试着问“我的电量还有多少？”或“这是什么手机？”，智能体会调用工具获取答案。</string>
+    <string name="model_load_failed">无法加载模型：%1$s</string>
+    <string name="download_model">下载模型（%1$s）</string>
+    <string name="download_progress">正在下载模型… %1$d%%</string>
+    <string name="model_http_failed">模型下载失败：HTTP %1$d。</string>
+    <string name="model_move_failed">无法将下载的模型移到目标位置。</string>
+</resources>

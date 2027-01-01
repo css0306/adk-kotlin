@@ -17,12 +17,14 @@
 package com.google.adk.kt.examples.android.roomsession
 
 import android.os.Bundle
+import com.google.adk.kt.examples.android.R
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import com.google.adk.kt.agents.Instruction
 import com.google.adk.kt.agents.LlmAgent
 import com.google.adk.kt.examples.android.common.ScopedExampleActivity
@@ -69,7 +71,7 @@ class RoomSessionActivity : ScopedExampleActivity() {
     setContent {
       AdkExamplesTheme {
         ChatScreen(
-          title = "Room session",
+          title = stringResource(R.string.room_title),
           messages = messages,
           inputEnabled = inputEnabled,
           onSend = ::sendToAgent,
@@ -82,7 +84,7 @@ class RoomSessionActivity : ScopedExampleActivity() {
       // Reload any conversation persisted by a previous run to demonstrate durability.
       val existing = sessionService.getSession(sessionKey)
       if (existing != null && existing.events.isNotEmpty()) {
-        addSystem("Reloaded ${existing.events.size} persisted event(s) from a previous run.")
+        addSystem(getString(R.string.room_reloaded, existing.events.size))
         for (event in existing.events) {
           val isUser = event.author != AGENT_NAME
           event.content
@@ -92,7 +94,7 @@ class RoomSessionActivity : ScopedExampleActivity() {
         }
       } else {
         val unused = sessionService.createSession(sessionKey)
-        addSystem("New on-device session created. Messages persist across app restarts.")
+        addSystem(getString(R.string.room_new))
       }
       initRunner()
     }
@@ -113,7 +115,7 @@ class RoomSessionActivity : ScopedExampleActivity() {
           )
         InMemoryRunner(agent = agent, appName = APP_NAME, sessionService = sessionService)
       } catch (e: Exception) {
-        addSystem("On-device model unavailable on this device: ${e.message}")
+        addSystem(getString(R.string.model_unavailable, e.message ?: getString(R.string.unknown_error)))
         null
       }
     if (runner != null) runOnUiThread { inputEnabled = true }
@@ -137,7 +139,7 @@ class RoomSessionActivity : ScopedExampleActivity() {
             }
           }
       } catch (e: Exception) {
-        addSystem("Error: ${e.message ?: e::class.simpleName}")
+        addSystem(getString(R.string.general_error, e.message ?: e::class.simpleName ?: getString(R.string.unknown_error)))
       }
     }
   }

@@ -17,12 +17,14 @@
 package com.google.adk.kt.examples.android.firebase
 
 import android.os.Bundle
+import com.google.adk.kt.examples.android.R
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import com.google.adk.kt.agents.RunConfig
 import com.google.adk.kt.agents.StreamingMode
 import com.google.adk.kt.examples.android.common.ScopedExampleActivity
@@ -66,7 +68,7 @@ class FirebaseChatActivity : ScopedExampleActivity() {
     setContent {
       AdkExamplesTheme {
         ChatScreen(
-          title = "Firebase AI chat",
+          title = stringResource(R.string.firebase_chat_title),
           messages = messages,
           inputEnabled = inputEnabled,
           onSend = ::sendToAgent,
@@ -79,7 +81,7 @@ class FirebaseChatActivity : ScopedExampleActivity() {
 
     val firebaseApp = FirebaseAppResolver.resolve(applicationContext)
     if (firebaseApp == null) {
-      messages.add(ChatMessage(ChatAuthor.SYSTEM, FirebaseAppResolver.NO_CONFIG_MESSAGE))
+      messages.add(ChatMessage(ChatAuthor.SYSTEM, FirebaseAppResolver.noConfigMessage(this)))
       return
     }
 
@@ -94,7 +96,7 @@ class FirebaseChatActivity : ScopedExampleActivity() {
         messages.add(
           ChatMessage(
             ChatAuthor.SYSTEM,
-            "Failed to build agent: ${e.message ?: e::class.simpleName}",
+            getString(R.string.agent_build_failed, e.message ?: e::class.simpleName ?: getString(R.string.unknown_error)),
           )
         )
         return
@@ -103,8 +105,7 @@ class FirebaseChatActivity : ScopedExampleActivity() {
     messages.add(
       ChatMessage(
         ChatAuthor.SYSTEM,
-        "Ready. Try: \"Tell me about the planet Earth\" or " +
-          "\"What is the current temperature in Mountain View?\"",
+        getString(R.string.firebase_ready),
       )
     )
     inputEnabled = true
@@ -146,7 +147,7 @@ class FirebaseChatActivity : ScopedExampleActivity() {
                 if (chunk.isNotBlank()) {
                   val unused = upsertAgentBubble(bubble, chunk.trim())
                 }
-                error?.let { messages.add(ChatMessage(ChatAuthor.SYSTEM, "Model error: $it")) }
+                error?.let { messages.add(ChatMessage(ChatAuthor.SYSTEM, getString(R.string.model_error, it))) }
                 reply.setLength(0)
                 bubble = -1
               }
@@ -154,7 +155,7 @@ class FirebaseChatActivity : ScopedExampleActivity() {
           }
       } catch (e: Exception) {
         runOnUiThread {
-          messages.add(ChatMessage(ChatAuthor.SYSTEM, "Error: ${e.message ?: e::class.simpleName}"))
+          messages.add(ChatMessage(ChatAuthor.SYSTEM, getString(R.string.general_error, e.message ?: e::class.simpleName ?: getString(R.string.unknown_error))))
         }
       } finally {
         runOnUiThread { inputEnabled = true }

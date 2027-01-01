@@ -57,6 +57,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.google.adk.kt.examples.android.R
 
 /** Who authored a line in the transcript. */
 enum class ChatAuthor {
@@ -83,7 +85,7 @@ fun ChatScreen(
   inputEnabled: Boolean,
   onSend: (String) -> Unit,
   onBack: () -> Unit,
-  hint: String = "Type a message…",
+  hint: String? = null,
   streaming: Boolean = false,
   onStreamingChange: ((Boolean) -> Unit)? = null,
   footer: @Composable (() -> Unit)? = null,
@@ -94,7 +96,7 @@ fun ChatScreen(
         title = { Text(title) },
         navigationIcon = {
           IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
           }
         },
       )
@@ -104,9 +106,9 @@ fun ChatScreen(
       MessageList(messages, Modifier.weight(1f))
       footer?.invoke()
       if (onStreamingChange != null) {
-        LabeledToggle("Stream responses", streaming, onStreamingChange)
+        LabeledToggle(stringResource(R.string.stream_responses), streaming, onStreamingChange)
       }
-      ChatInputBar(inputEnabled, hint, onSend)
+      ChatInputBar(inputEnabled, hint ?: stringResource(R.string.message_hint), onSend)
     }
   }
 }
@@ -211,7 +213,7 @@ private fun ChatInputBar(enabled: Boolean, hint: String, onSend: (String) -> Uni
         enabled = enabled && text.isNotBlank(),
         modifier = Modifier.padding(bottom = 4.dp),
       ) {
-        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
+        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(R.string.send))
       }
     }
   }

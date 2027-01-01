@@ -17,6 +17,7 @@
 package com.google.adk.kt.examples.android.litertlmchat
 
 import android.content.Context
+import com.google.adk.kt.examples.android.R
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -84,7 +85,7 @@ internal object LiteRtLmModelStore {
           try {
             // Without this an error page would be written out as if it were the model.
             check(connection.responseCode == HttpURLConnection.HTTP_OK) {
-              "Model download failed with HTTP ${connection.responseCode}."
+              context.getString(R.string.model_http_failed, connection.responseCode)
             }
             val total = connection.contentLengthLong
             val step = if (total > 0) total / PROGRESS_STEPS else Long.MAX_VALUE
@@ -110,7 +111,7 @@ internal object LiteRtLmModelStore {
             connection.disconnect()
           }
           check(partial.renameTo(File(directory(context), FILE_NAME))) {
-            "Downloaded model could not be moved into place."
+            context.getString(R.string.model_move_failed)
           }
         } catch (t: Throwable) {
           // Gigabytes of a half-finished model are not worth keeping for a retry that restarts.

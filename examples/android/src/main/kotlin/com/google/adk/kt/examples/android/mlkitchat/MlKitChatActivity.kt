@@ -17,12 +17,14 @@
 package com.google.adk.kt.examples.android.mlkitchat
 
 import android.os.Bundle
+import com.google.adk.kt.examples.android.R
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import com.google.adk.kt.agents.Instruction
 import com.google.adk.kt.agents.LlmAgent
 import com.google.adk.kt.agents.RunConfig
@@ -89,7 +91,7 @@ class MlKitChatActivity : ScopedExampleActivity() {
     setContent {
       AdkExamplesTheme {
         ChatScreen(
-          title = "ML Kit chat (Gemini Nano)",
+          title = stringResource(R.string.mlkit_chat_title),
           messages = messages,
           inputEnabled = inputEnabled,
           onSend = ::sendToAgent,
@@ -100,7 +102,7 @@ class MlKitChatActivity : ScopedExampleActivity() {
       }
     }
 
-    addSystem("Preparing the on-device model (the first run may download Gemini Nano)…")
+    addSystem(getString(R.string.preparing_model))
     startAgent()
   }
 
@@ -141,16 +143,13 @@ class MlKitChatActivity : ScopedExampleActivity() {
           )
         runner = InMemoryRunner(agent = agent, appName = APP_NAME, sessionService = sessionService)
         addSystem(
-          "Model ready. This is a multi-turn chat — try a question and then a follow-up. " +
-            "Toggle \"Stream\" to compare streaming and non-streaming replies. " +
-            if (canCallTools) "Ask about the battery or what device this is to see a tool call."
-            else NO_TOOLS_HINT
+          if (canCallTools) getString(R.string.mlkit_ready_tools) else getString(R.string.mlkit_ready_no_tools)
         )
         runOnUiThread { inputEnabled = true }
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
-        addSystem("On-device model unavailable on this device: ${e.message}")
+        addSystem(getString(R.string.model_unavailable, e.message ?: getString(R.string.unknown_error)))
       }
     }
   }
@@ -200,7 +199,7 @@ class MlKitChatActivity : ScopedExampleActivity() {
                 // Model call complete; reset so text after a tool call starts a new bubble.
                 partialReply.setLength(0)
                 replyIndex = -1
-                event.activityLines().forEach(::addSystem)
+                event.activityLines(this@MlKitChatActivity).forEach(::addSystem)
               }
             }
           }
@@ -210,14 +209,14 @@ class MlKitChatActivity : ScopedExampleActivity() {
             if (event.author == AGENT_NAME && !event.partial) {
               val reply = event.foldTextParts().trim()
               if (reply.isNotEmpty()) add(ChatAuthor.AGENT, reply)
-              event.activityLines().forEach(::addSystem)
+              event.activityLines(this@MlKitChatActivity).forEach(::addSystem)
             }
           }
         }
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
-        addSystem("Error: ${e.message ?: e::class.simpleName}")
+        addSystem(getString(R.string.general_error, e.message ?: e::class.simpleName ?: getString(R.string.unknown_error)))
       } finally {
         runOnUiThread { inputEnabled = true }
       }
@@ -271,9 +270,5 @@ class MlKitChatActivity : ScopedExampleActivity() {
     const val TOOL_GUIDANCE =
       "Call get_battery_level when the user asks about the battery, and get_device_info when " +
         "they ask what device this is, then state the exact value the tool returned."
-    const val NO_TOOLS_HINT =
-      "Function calling support could not be confirmed, so the agent is running without tools. " +
-        "Some devices offer function calling only through ML Kit's preview release stage, which " +
-        "this example does not use."
   }
 }
