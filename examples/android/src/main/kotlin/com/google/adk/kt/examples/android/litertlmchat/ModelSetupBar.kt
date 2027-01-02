@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.google.adk.kt.examples.android.R
 import kotlin.math.roundToInt
 
 /**
@@ -36,11 +38,11 @@ internal fun ModelSetupBar(progress: Float?, onDownload: () -> Unit) {
   Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
     if (progress == null) {
       Button(onClick = onDownload, modifier = Modifier.fillMaxWidth()) {
-        Text("Download model (${LiteRtLmModelStore.DOWNLOAD_SIZE_LABEL})")
+        Text(stringResource(R.string.download_model, LiteRtLmModelStore.DOWNLOAD_SIZE_LABEL))
       }
     } else {
       Text(
-        "Downloading model… ${(progress * 100).roundToInt()}%",
+        stringResource(R.string.download_progress, (progress * 100).roundToInt()),
         style = MaterialTheme.typography.bodyMedium,
       )
       LinearProgressIndicator(

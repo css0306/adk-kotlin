@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ADK Android Examples</string>
+    <string name="home_title">ADK Android examples</string>
+    <string name="room_title">Room session</string>
+    <string name="room_description">On-device agent whose conversation persists across app restarts</string>
+    <string name="skills_title">Skills (AssetSkillSource)</string>
+    <string name="skills_description">Cloud Gemini (Firebase AI) with a toolset reading skills from APK assets</string>
+    <string name="mlkit_title">ML Kit chat</string>
+    <string name="mlkit_description">On-device multi-turn Gemini Nano with tool calling when the model supports it</string>
+    <string name="litert_title">LiteRT-LM chat</string>
+    <string name="litert_description">On-device LiteRT-LM model with tool calling; downloads the model on first run</string>
+    <string name="firebase_title">Firebase AI</string>
+    <string name="firebase_description">Cloud Gemini (Firebase AI Logic): plain chat plus tool calling, with a streaming toggle</string>
+    <string name="firebase_chat_title">Firebase AI chat</string>
+    <string name="mlkit_chat_title">ML Kit chat (Gemini Nano)</string>
+    <string name="back">Back</string>
+    <string name="send">Send</string>
+    <string name="stream_responses">Stream responses</string>
+    <string name="message_hint">Type a message…</string>
+    <string name="skills_hint">Ask the wizard’s apprentice…</string>
+    <string name="room_reloaded">Reloaded %1$d saved events from a previous run.</string>
+    <string name="room_new">New on-device session created. Messages persist across app restarts.</string>
+    <string name="model_unavailable">On-device model unavailable on this device: %1$s</string>
+    <string name="general_error">Error: %1$s</string>
+    <string name="unknown_error">Unknown error</string>
+    <string name="preparing_model">Preparing the on-device model (the first run may download Gemini Nano)…</string>
+    <string name="mlkit_ready_tools">Model ready. This is a multi-turn chat: try a question and then a follow-up. Toggle “Stream responses” to compare response modes. Ask about the battery or device to see a tool call.</string>
+    <string name="mlkit_ready_no_tools">Model ready. This is a multi-turn chat: try a question and then a follow-up. Toggle “Stream responses” to compare response modes. Function calling could not be confirmed on this device, so chat runs without tools. Some devices offer tool calling only through the ML Kit preview release, which this example does not use.</string>
+    <string name="firebase_no_config">Firebase is not configured. Add google-services.json to examples/android/, or rebuild with -PFIREBASE_API_KEY, -PFIREBASE_APP_ID and -PFIREBASE_PROJECT_ID (or matching environment variables). See the app README.md.</string>
+    <string name="agent_build_failed">Failed to build agent: %1$s</string>
+    <string name="firebase_ready">Ready. Try “Tell me about the planet Earth” or “What is the current temperature in Mountain View?”</string>
+    <string name="model_error">Model error: %1$s</string>
+    <string name="skills_ready">Ready. Try “Cast a fireball at the goblin” or “Summon a familiar”.</string>
+    <string name="calling_tool">Calling tool: %1$s</string>
+    <string name="litert_missing">This example needs a LiteRT-LM model (about %1$s). Download it below, or push your own:\n\nadb push your-model.litertlm %2$s/</string>
+    <string name="download_failed">Download failed: %1$s</string>
+    <string name="loading_model">Loading %1$s (this takes a few seconds)…</string>
+    <string name="litert_ready">Model ready. Try “What is my battery level?” or “What phone is this?” The agent will call a tool to answer.</string>
+    <string name="model_load_failed">Could not load the model: %1$s</string>
+    <string name="download_model">Download model (%1$s)</string>
+    <string name="download_progress">Downloading model… %1$d%%</string>
+    <string name="model_http_failed">Model download failed with HTTP %1$d.</string>
+    <string name="model_move_failed">Downloaded model could not be moved into place.</string>
+</resources>

@@ -16,6 +16,9 @@
 
 package com.google.adk.kt.examples.android.common
 
+import android.content.Context
+import com.google.adk.kt.examples.android.R
+
 import com.google.adk.kt.events.Event
 
 /**
@@ -35,8 +38,8 @@ fun Event.foldTextParts(): String =
  * System lines showing what the agent did in this event: any error the model reported instead of an
  * answer, then each tool call. Empty for partial events, which repeat the final event's call.
  */
-internal fun Event.activityLines(): List<String> {
+internal fun Event.activityLines(context: Context): List<String> {
   if (partial) return emptyList()
-  return listOfNotNull(errorMessage?.let { "Model error: $it" }) +
-    functionCalls().map { "Calling tool: ${it.name}" }
+  return listOfNotNull(errorMessage?.let { context.getString(R.string.model_error, it) }) +
+    functionCalls().map { context.getString(R.string.calling_tool, it.name) }
 }
