@@ -20,6 +20,7 @@
     <string name="message_hint">Type a message…</string>
     <string name="skills_hint">Ask the wizard’s apprentice…</string>
     <string name="room_reloaded">Reloaded %1$d saved events from a previous run.</string>
+    <string name="room_resumed_empty">Resumed an empty on-device session. Messages persist across app restarts.</string>
     <string name="room_new">New on-device session created. Messages persist across app restarts.</string>
     <string name="model_unavailable">On-device model unavailable on this device: %1$s</string>
     <string name="general_error">Error: %1$s</string>

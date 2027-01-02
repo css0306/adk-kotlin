@@ -20,6 +20,7 @@
     <string name="message_hint">输入消息…</string>
     <string name="skills_hint">向魔法学徒提问…</string>
     <string name="room_reloaded">已载入上次会话保存的 %1$d 条事件。</string>
+    <string name="room_resumed_empty">已恢复空的端侧会话；之后的对话会在重启应用后保留。</string>
     <string name="room_new">已创建端侧会话；重启应用后仍会保留对话。</string>
     <string name="model_unavailable">此设备的端侧模型不可用：%1$s</string>
     <string name="general_error">出错了：%1$s</string>

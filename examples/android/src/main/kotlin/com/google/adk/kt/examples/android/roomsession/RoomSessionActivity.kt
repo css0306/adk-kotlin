@@ -83,8 +83,12 @@ class RoomSessionActivity : ScopedExampleActivity() {
     scope.launch {
       // Reload any conversation persisted by a previous run to demonstrate durability.
       val existing = sessionService.getSession(sessionKey)
-      if (existing != null && existing.events.isNotEmpty()) {
-        addSystem(getString(R.string.room_reloaded, existing.events.size))
+      if (existing != null) {
+        if (existing.events.isEmpty()) {
+          addSystem(getString(R.string.room_resumed_empty))
+        } else {
+          addSystem(getString(R.string.room_reloaded, existing.events.size))
+        }
         for (event in existing.events) {
           val isUser = event.author != AGENT_NAME
           event.content
