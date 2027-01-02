@@ -18,6 +18,7 @@ package com.example.ondeviceadk.chat
 
 import android.content.Context
 import android.os.SystemClock
+import com.example.ondeviceadk.R
 import com.example.ondeviceadk.tools.OnDeviceTools
 import com.example.ondeviceadk.tools.generatedTools
 import com.google.adk.kt.agents.Instruction
@@ -71,8 +72,11 @@ class OnDeviceChatController(private val appContext: Context) {
   private var runner: InMemoryRunner? = null
   private var sessionIndex = 1
 
-  private val _uiState = MutableStateFlow(ChatUiState())
+  private val _uiState =
+    MutableStateFlow(ChatUiState(diagnostics = ModelDiagnostics(statusMessage = localized(R.string.preparing_model))))
   val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
+
+  private fun localized(id: Int, vararg args: Any): String = appContext.getString(id, *args)
 
   fun start() {
     if (generativeModel != null || _uiState.value.diagnostics.readiness == ModelReadiness.READY) {
@@ -108,7 +112,7 @@ class OnDeviceChatController(private val appContext: Context) {
 
   fun clearSavedNotes() {
     deviceTools.noteStore.clear()
-    appendSystemNotice("Cleared all locally saved notes.", isError = false)
+    appendSystemNotice(localized(R.string.notes_cleared), isError = false)
   }
 
   fun sendMessage(rawText: String) {
@@ -125,7 +129,7 @@ class OnDeviceChatController(private val appContext: Context) {
       state.copy(
         items = state.items + ChatItem.UserMessage(id = nextId("user"), text = text),
         isGenerating = true,
-        liveStatus = "Running on-device inference…",
+        liveStatus = localized(R.string.running_inference),
         diagnostics = state.diagnostics.copy(turnCount = state.diagnostics.turnCount + 1),
       )
     }
@@ -143,7 +147,7 @@ class OnDeviceChatController(private val appContext: Context) {
 
   private suspend fun initializeAgent() {
     val startMs = SystemClock.elapsedRealtime()
-    updateStatus("Checking on-device Gemini Nano…")
+    updateStatus(localized(R.string.checking_model))
 
     try {
       val resolved = resolveGenerativeModel()
@@ -183,9 +187,9 @@ class OnDeviceChatController(private val appContext: Context) {
               readiness = ModelReadiness.READY,
               statusMessage =
                 if (resolved.functionCallingEnabled) {
-                  "On-device ready • ${resolved.baseModelName} (${resolved.releaseStage})"
+                  localized(R.string.ready_with_tools, resolved.baseModelName, resolved.releaseStage)
                 } else {
-                  "On-device ready (no tool calling on ${resolved.baseModelName})"
+                  localized(R.string.ready_without_tools, resolved.baseModelName)
                 },
               baseModelName = resolved.baseModelName,
               releaseStage = resolved.releaseStage,
@@ -201,26 +205,25 @@ class OnDeviceChatController(private val appContext: Context) {
 
       if (!resolved.functionCallingEnabled) {
         appendSystemNotice(
-          "Gemini Nano is ready, but this device's AICore model does not advertise " +
-            "FUNCTION_CALLING. Chat works offline without tools; open Debug to inspect probed configs.",
+          localized(R.string.no_function_calling),
           isError = false,
         )
       }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      val msg = e.message ?: e::class.simpleName ?: "Unknown error"
+      val msg = e.message ?: e::class.simpleName ?: localized(R.string.unknown_error)
       _uiState.update { state ->
         state.copy(
           diagnostics =
             state.diagnostics.copy(
               readiness = ModelReadiness.UNAVAILABLE,
-              statusMessage = "On-device model unavailable",
+              statusMessage = localized(R.string.model_unavailable),
               probeLog = state.diagnostics.probeLog + "Fatal: $msg",
             )
         )
       }
-      appendSystemNotice("On-device Gemini Nano unavailable: $msg", isError = true)
+      appendSystemNotice(localized(R.string.nano_unavailable_error, msg), isError = true)
     }
   }
 
@@ -256,7 +259,7 @@ class OnDeviceChatController(private val appContext: Context) {
 
       var probe: GenerativeModel? = null
       try {
-        updateStatus("Probing ${candidate.label}…")
+        updateStatus(localized(R.string.probing_config, candidate.label))
         probe = Generation.getClient(config)
         val status = probe.checkStatus()
         if (status == FeatureStatus.UNAVAILABLE || status == FeatureStatus.DOWNLOADING) {
@@ -282,7 +285,7 @@ class OnDeviceChatController(private val appContext: Context) {
           continue
         }
 
-        updateStatus("Warming up $baseName (${candidate.label})…")
+        updateStatus(localized(R.string.warming_model_config, baseName, candidate.label))
         probe.warmup()
         return ResolvedModel(
           model = probe,
@@ -303,7 +306,7 @@ class OnDeviceChatController(private val appContext: Context) {
     }
 
     // Fallback: use the default stable client even if function calling wasn't advertised.
-    updateStatus("Falling back to default Gemini Nano…")
+    updateStatus(localized(R.string.fallback_model))
     val defaultModel = Generation.getClient()
     return try {
       ensureModelReady(defaultModel)
@@ -412,7 +415,7 @@ class OnDeviceChatController(private val appContext: Context) {
                 }
               }
             }
-            setLiveStatus("Synthesizing response…")
+            setLiveStatus(localized(R.string.synthesizing))
           }
         }
 
@@ -463,7 +466,7 @@ class OnDeviceChatController(private val appContext: Context) {
         // 3. Handle tool calls and model errors on final events.
         if (!event.partial) {
           event.errorMessage?.let { err ->
-            appendSystemNotice("Model error: $err", isError = true)
+            appendSystemNotice(localized(R.string.model_error, err), isError = true)
           }
 
           val calls = event.functionCalls()
@@ -484,7 +487,7 @@ class OnDeviceChatController(private val appContext: Context) {
               _uiState.update { state ->
                 state.copy(
                   items = state.items + ChatItem.ToolTraceItem(id = traceId, trace = trace),
-                  liveStatus = "Calling ${call.name}…",
+                  liveStatus = localized(R.string.calling_tool, call.name),
                   diagnostics =
                     state.diagnostics.copy(
                       totalToolCalls = state.diagnostics.totalToolCalls + 1
@@ -515,7 +518,7 @@ class OnDeviceChatController(private val appContext: Context) {
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      appendSystemNotice("Error: ${e.message ?: e::class.simpleName}", isError = true)
+      appendSystemNotice(localized(R.string.general_error, e.message ?: e::class.simpleName ?: localized(R.string.unknown_error)), isError = true)
     } finally {
       _uiState.update { it.copy(isGenerating = false, liveStatus = null) }
     }
@@ -599,30 +602,30 @@ class OnDeviceChatController(private val appContext: Context) {
     when (model.checkStatus()) {
       FeatureStatus.UNAVAILABLE ->
         throw IllegalStateException(
-          "Gemini Nano is not supported on this device or AICore configuration is not ready."
+          localized(R.string.nano_not_supported)
         )
       FeatureStatus.DOWNLOADABLE -> {
-        updateStatus("Downloading Gemini Nano on-device model…")
+        updateStatus(localized(R.string.downloading_model))
         model.download().collect { status ->
           when (status) {
-            is DownloadStatus.DownloadStarted -> updateStatus("Downloading Gemini Nano…")
+            is DownloadStatus.DownloadStarted -> updateStatus(localized(R.string.downloading_nano))
             is DownloadStatus.DownloadProgress -> {
               val mb = status.totalBytesDownloaded / (1024 * 1024)
-              updateStatus("Downloading Gemini Nano… ($mb MB)")
+              updateStatus(localized(R.string.download_progress, mb))
             }
             DownloadStatus.DownloadCompleted ->
-              updateStatus("Gemini Nano download complete. Warming up…")
+              updateStatus(localized(R.string.download_complete))
             is DownloadStatus.DownloadFailed ->
               throw IllegalStateException(
-                "Gemini Nano download failed: ${status.e.message}",
+                localized(R.string.download_failed, status.e.message ?: localized(R.string.unknown_error)),
                 status.e,
               )
           }
         }
       }
       FeatureStatus.DOWNLOADING ->
-        throw IllegalStateException("Gemini Nano is already downloading in the background.")
-      FeatureStatus.AVAILABLE -> updateStatus("Warming up Gemini Nano…")
+        throw IllegalStateException(localized(R.string.download_in_background))
+      FeatureStatus.AVAILABLE -> updateStatus(localized(R.string.warming_nano))
     }
   }
 

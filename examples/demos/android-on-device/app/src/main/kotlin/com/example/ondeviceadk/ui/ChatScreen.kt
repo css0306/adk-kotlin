@@ -83,19 +83,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.ondeviceadk.R
 import com.example.ondeviceadk.chat.ChatItem
 import com.example.ondeviceadk.chat.ChatUiState
 import com.example.ondeviceadk.chat.ModelDiagnostics
 import com.example.ondeviceadk.chat.ModelReadiness
-
-private val DEMO_PROMPTS =
-  listOf(
-    "What's my battery level and charging status?",
-    "What phone model and Android version is this?",
-    "What time is it and how much storage is free?",
-    "Save a note titled Demo with 'On-device ADK works offline'",
-    "List all my saved notes",
-  )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,7 +111,7 @@ fun ChatScreen(
         title = {
           Column {
             Text(
-              text = "On-Device ADK",
+              text = stringResource(R.string.app_name),
               style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
@@ -130,7 +123,7 @@ fun ChatScreen(
           FilterChip(
             selected = state.debugEnabled,
             onClick = { onDebugChange(!state.debugEnabled) },
-            label = { Text("Debug", style = MaterialTheme.typography.labelMedium) },
+            label = { Text(stringResource(R.string.debug), style = MaterialTheme.typography.labelMedium) },
             leadingIcon = {
               Icon(
                 imageVector = Icons.Filled.BugReport,
@@ -149,7 +142,7 @@ fun ChatScreen(
             onClick = onNewSession,
             enabled = !state.isGenerating && state.items.isNotEmpty(),
           ) {
-            Icon(Icons.Filled.Refresh, contentDescription = "New session")
+            Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.new_session))
           }
         },
       )
@@ -206,10 +199,10 @@ private fun StatusSubtitle(diagnostics: ModelDiagnostics) {
   val label =
     when (diagnostics.readiness) {
       ModelReadiness.READY ->
-        if (diagnostics.functionCallingEnabled) "Gemini Nano • Offline • ${diagnostics.registeredTools.size} tools"
-        else "Gemini Nano • Offline"
+        if (diagnostics.functionCallingEnabled) stringResource(R.string.status_offline_tools, diagnostics.registeredTools.size)
+        else stringResource(R.string.status_offline)
       ModelReadiness.INITIALIZING -> diagnostics.statusMessage
-      ModelReadiness.UNAVAILABLE -> "Gemini Nano unavailable"
+      ModelReadiness.UNAVAILABLE -> stringResource(R.string.nano_unavailable_short)
     }
 
   Row(verticalAlignment = Alignment.CenterVertically) {
@@ -255,14 +248,14 @@ private fun WelcomePane(
 
     Spacer(Modifier.height(16.dp))
     Text(
-      text = "On-Device Agent Chat",
+      text = stringResource(R.string.welcome_title),
       style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
       textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(6.dp))
     Text(
       text =
-        "Google ADK Kotlin + ML Kit Gemini Nano.\nInference and tool calls run locally on your phone.",
+        stringResource(R.string.welcome_description),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
@@ -297,7 +290,7 @@ private fun WelcomePane(
           color = MaterialTheme.colorScheme.errorContainer,
         ) {
           Text(
-            text = "Gemini Nano is unavailable on this device. Toggle Debug above for probe details.",
+            text = stringResource(R.string.nano_unavailable_detail),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onErrorContainer,
             textAlign = TextAlign.Center,
@@ -308,7 +301,7 @@ private fun WelcomePane(
 
       ModelReadiness.READY -> {
         Text(
-          text = "TRY AN ON-DEVICE TOOL PROMPT",
+          text = stringResource(R.string.try_tool_prompt),
           style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
           color = MaterialTheme.colorScheme.primary,
         )
@@ -318,7 +311,13 @@ private fun WelcomePane(
           horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
           verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          DEMO_PROMPTS.forEach { prompt ->
+          listOf(
+            stringResource(R.string.prompt_battery),
+            stringResource(R.string.prompt_device),
+            stringResource(R.string.prompt_time_storage),
+            stringResource(R.string.prompt_save_note),
+            stringResource(R.string.prompt_list_notes),
+          ).forEach { prompt ->
             AssistChip(
               onClick = { onSelectPrompt(prompt) },
               enabled = inputEnabled,
@@ -425,14 +424,14 @@ private fun AgentBubble(message: ChatItem.AgentMessage, debugEnabled: Boolean) {
           )
           Spacer(Modifier.width(5.dp))
           Text(
-            text = message.agentName,
+            text = stringResource(R.string.agent_display_name),
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.primary,
           )
           if (message.isStreaming) {
             Spacer(Modifier.width(6.dp))
             Text(
-              text = "streaming…",
+              text = stringResource(R.string.streaming),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -509,13 +508,14 @@ private fun ComposerBar(
         )
         Spacer(Modifier.width(5.dp))
         Text(
-          text = if (functionCallingEnabled) "Local inference + Device tools" else "Local inference only",
+          text = if (functionCallingEnabled) stringResource(R.string.local_inference_tools)
+            else stringResource(R.string.local_inference_only),
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.weight(1f),
         )
         Text(
-          text = "Stream",
+          text = stringResource(R.string.stream),
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -537,8 +537,8 @@ private fun ComposerBar(
           modifier = Modifier.weight(1f),
           placeholder = {
             Text(
-              if (inputEnabled) "Ask On-device Assistant or invoke a device tool…"
-              else "Waiting for on-device model…"
+              if (inputEnabled) stringResource(R.string.input_hint)
+              else stringResource(R.string.waiting_model)
             )
           },
           enabled = inputEnabled,
@@ -553,7 +553,7 @@ private fun ComposerBar(
           enabled = inputEnabled && text.isNotBlank(),
           modifier = Modifier.padding(bottom = 4.dp),
         ) {
-          Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
+          Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(R.string.send))
         }
       }
     }

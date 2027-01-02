@@ -30,7 +30,7 @@ data class RegisteredToolInfo(
 
 data class ModelDiagnostics(
   val readiness: ModelReadiness = ModelReadiness.INITIALIZING,
-  val statusMessage: String = "Preparing on-device Gemini Nano…",
+  val statusMessage: String = "",
   val baseModelName: String = "—",
   val releaseStage: String = "—",
   val preference: String = "—",
